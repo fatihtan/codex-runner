@@ -1,0 +1,42 @@
+name: pr-ci
+
+on:
+  pull_request:
+
+jobs:
+  docker-build-and-smoke-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t codex-runner:pr .
+
+      - name: Smoke test runtime tools
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          output=$(docker run --rm \
+            -e GIT_USER_NAME=ci-bot \
+            -e GIT_USER_EMAIL=ci-bot@example.com \
+            -e OPENAI_BASE_URL=http://127.0.0.1:65535/v1 \
+            -e CODEX_MODEL=ci-model \
+            codex-runner:pr \
+            bash -lc 'set -euo pipefail; \
+              echo "__NODE__ $(node --version)"; \
+              echo "__PYTHON__ $(python3 --version)"; \
+              echo "__CODEX__ $(codex --version)"; \
+              echo "__DOTNET__"; \
+              dotnet --list-sdks')
+
+          printf '%s\n' "$output"
+
+          grep -E '^__NODE__ v[0-9]+' <<< "$output" >/dev/null
+          grep -E '^__PYTHON__ Python 3\.' <<< "$output" >/dev/null
+          grep -E '^__CODEX__ .+' <<< "$output" >/dev/null
+          grep -E '^8\.' <<< "$output" >/dev/null
+          grep -E '^9\.' <<< "$output" >/dev/null
+          grep -E '^10\.' <<< "$output" >/dev/null

@@ -1,0 +1,24 @@
+# secrets
+.env
+.env.local
+.env.*.local
+
+# logs
+*.log
+*.logs
+run.logs*
+run2.logs
+
+# local state
+.codex
+
+# artifacts
+*.zip
+*.tar
+*.gz
+
+# editor/os
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
